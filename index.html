@@ -1955,8 +1955,10 @@ document.getElementById('menuClear').addEventListener('click', () => {
 
 // 依據「單位(基)」欄位算出盤點提示：若含有 "/"，取最後一個 "/" 後面的文字；否則取整個單位文字
 // 品名後面的固定備註：依品名判斷、只做畫面顯示，不改動品名本身（匯出檔的貨品名稱與備份還原都不受影響）
-function getNameNote(name) {
+function getNameNote(name, code) {
   const n = String(name || '');
+  if (code === 'DHA09') return '230g/罐';
+  if (code === 'DHA09-1') return '300g/罐';
   if (/PVC無粉手套/i.test(n)) return '1箱20盒';
   if (/NBR食品級人造膠手套/i.test(n)) return '1箱10盒';
   if (/^紅辣椒粉T[(（]小磨坊[)）]/.test(n)) return '1箱12包';
@@ -2516,7 +2518,7 @@ function renderTable() {
 
     hintBox.appendChild(hintIcon);
     wrap.appendChild(nameSpan);
-    const noteText = getNameNote(row.name);
+    const noteText = getNameNote(row.name, row.code);
     if (noteText) {
       const noteSpan = document.createElement('span');
       noteSpan.className = 'name-note';
