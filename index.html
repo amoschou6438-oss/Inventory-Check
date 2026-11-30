@@ -872,13 +872,14 @@
   .tab-btn:hover { background: var(--header-bg); border-color: var(--gold-dim); color: var(--gold); }
   .tab-btn.active, .tab-btn.active:hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }
   .subtabs { gap: 8px; }
-  .zero-pill { background: transparent; border: none; border-radius: 0; padding: 0; gap: 10px; overflow: visible; }
+  /* 顯示／收合：同一顆膠囊，內含兩段，目前狀態的那一段反白 */
+  .zero-pill { background: var(--header-bg); border: 1px solid var(--border); border-radius: 999px; padding: 4px; gap: 4px; overflow: hidden; }
   .zero-toggle-btn {
-    background: var(--header-bg); border: 1px solid var(--border); border-radius: 999px;
-    color: var(--gold-dim); padding: 6px 26px;
+    background: transparent; border: none; border-radius: 999px;
+    color: var(--gold-dim); padding: 7px 28px; transition: background .2s, color .2s;
   }
-  .zero-toggle-btn:hover { background: var(--header-bg); border-color: var(--gold-dim); color: var(--gold); }
-  .zero-toggle-btn.active, .zero-toggle-btn.active:hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  .zero-toggle-btn:hover { background: transparent; color: var(--gold); }
+  .zero-toggle-btn.active, .zero-toggle-btn.active:hover { background: var(--gold); color: var(--ink); box-shadow: 0 1px 6px rgba(0,0,0,.35); }
 
   /* ===== 主畫面功能鈕：寬版金邊框按鈕（同萬年曆「選擇排程類型」） ===== */
   .menu-grid { gap: 10px; }
