@@ -1200,7 +1200,7 @@ function applyItemPatches() {
       r.unit = '串'; r.inner_qty = '1';
     }
     if (r.code === 'DFB05' && String(r.unit || '').trim() === '桶') r.unit = '箱';   // 仲味麻油3L：以箱盤點（1箱6罐，內包裝數量6）
-    if (/PVC無粉手套|NBR食品級人造膠手套|^麻辣醬/i.test(String(r.name || '').trim()) && r.box === undefined && r.loose === undefined) {
+    if (/PVC無粉手套|NBR食品級人造膠手套|^麻辣醬|^沙拉油/i.test(String(r.name || '').trim()) && r.box === undefined && r.loose === undefined) {
       // 舊資料原本盤點的是「盒／包」：整數放進零散，總數不變
       const old = String(r.count_qty === null || r.count_qty === undefined ? '' : r.count_qty).trim();
       if (old !== '' && isFinite(Number(old))) r.loose = old;
@@ -2411,12 +2411,14 @@ function evalFormula(expr) {
 // ---- 原味猴頭菇(純素)：3斤、5斤各自輸入包數，自動計算總斤數 ----
 // ---- 「箱＋零散」輸入：手套（PVC 1箱20盒、NBR 1箱10盒）與麻辣醬（1箱15包）----
 // 盤點數量＝箱數×每箱入數＋零散數（零散以盒／包計），count_qty 存總數，換算數量即時顯示
+const SALAD_OIL_PER_BOX = 1;   // 沙拉油 1箱＝幾桶（若實際不同，改這個數字即可）
 function getCartonCfg(r) {
   const n = String(r.name || '').trim();
-  let per = 0, unit = '';
+  let per = 0, unit = '', salad = false;
   if (/PVC無粉手套/i.test(n)) { per = 20; unit = '盒'; }
   else if (/NBR食品級人造膠手套/i.test(n)) { per = 10; unit = '盒'; }
   else if (/^麻辣醬/.test(n)) { per = 15; unit = '包'; }
+  else if (/^沙拉油/.test(n)) { per = SALAD_OIL_PER_BOX; unit = '桶'; salad = true; }   // 沙拉油：箱數＋桶數
   else return null;
   const fmt = v => (v === null || v === undefined) ? '' : String(v).trim();
   const total = row => {
@@ -2433,8 +2435,8 @@ function getCartonCfg(r) {
     return parts.length ? parts.join('\n') : '0';
   };
   return { per, unit, total, display,
-    fields: [['box', '', '箱'], ['loose', '零散', unit]],
-    hint: '箱＋零散' + unit };
+    fields: [['box', '', '箱'], ['loose', salad ? '' : '零散', unit]],
+    hint: salad ? '箱數＋桶數\n（1箱=' + per + '桶）' : '箱＋零散' + unit };
 }
 const isMultiRow = r => r.code === 'DCA38' || /^原味猴頭菇[(（]純素[)）]/.test(String(r.name || '').trim());
 function calcMultiTotal(row) {
@@ -2590,6 +2592,7 @@ function renderTable() {
     hintSlot.className = 'hint-slot';
     const hintChip = document.createElement('span');
     hintChip.className = 'hint-chip';
+    hintChip.style.whiteSpace = 'pre-line';   // 提示文字可用 \n 換行
     hintChip.textContent = isMultiRow(row) ? '3斤、5斤各輸入包數' : getCartonCfg(row) ? getCartonCfg(row).hint : (getCountHint(row.unit) || '無盤點單位資訊');   // 文字先填好，展開時寬度不會跳動
     hintSlot.appendChild(hintChip);
 
