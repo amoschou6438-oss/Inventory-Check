@@ -1177,6 +1177,12 @@ let storageOk = true;
 
 // 舊資料轉換（可重複執行）：麵寶乳化油改以桶計；原味猴頭菇改為「3斤／5斤包數」分開輸入、盤點數量＝總斤數
 function applyItemPatches() {
+  // 新增品項：小磨坊辣椒粉T（300g/包，1箱20包）。若不存在就插在「紅辣椒粉T(小磨坊)」後面（舊的自動儲存資料也會補上）
+  if (DATA.D && !DATA.D.some(r => r.code === 'DEA10-2')) {
+    const newRow = { code: 'DEA10-2', name: '小磨坊辣椒粉T', inner_qty: '1', unit: '包', count_qty: null, factory_qty: 0, remark: null, _defCount: null };
+    const at = DATA.D.findIndex(r => r.code === 'DEA10-1');
+    DATA.D.splice(at >= 0 ? at + 1 : DATA.D.length, 0, newRow);
+  }
   Object.keys(DATA).forEach(k => (DATA[k] || []).forEach(r => {
     if (['DAA13','DAA13-1','DAA13-2','DAA37','DAA38','DAA39','DBA01','DBA07','DFC13','YAA02','YAA03','YAA11','YAC02','YBA02','YBA03','YBA12','YBA13','YBA17'].includes(r.code)) {   // 通常為零庫存：預設盤點 0
       r.remark = '通常為零庫存';
@@ -2048,6 +2054,7 @@ function getNameNote(name, code) {
   const n = String(name || '');
   if (code === 'DHA09') return '230g/罐';
   if (code === 'DHA09-1') return '300g/罐';
+  if (code === 'DEA10-2') return '300g/包 1箱20包';
   if (code === 'EZA02') return '2000串/件';
   if (code === 'EZA03') return '4000串/件';
   if (/PVC無粉手套/i.test(n)) return '1箱20盒';
