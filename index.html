@@ -1131,8 +1131,6 @@
 .mn.ball .mn-ball{opacity:1}
 .mn-bi{position:absolute;width:26px;height:26px;font-size:23px;line-height:26px;text-align:center;opacity:0;transform:scale(.3) rotate(-50deg);transition:opacity .18s ease,transform .45s cubic-bezier(.3,1.7,.5,1)}
 .mn-bi.on{opacity:1;transform:none;transition-delay:.06s}
-.mn-ring{position:absolute;left:0;top:4px;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;border:2px solid rgba(var(--acc-rgb),.95);pointer-events:none;animation:mnRing .65s ease-out forwards}
-@keyframes mnRing{from{transform:var(--t) scale(1);opacity:.9}to{transform:var(--t) scale(2.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mn *,.mn::before{transition-duration:.01s!important;animation:none!important}}
 /* 分類分頁：整條一個膠囊，目前選到的那段反白（像 聊天｜好友 的分段膠囊） */
 #tabs.tabs{background:var(--header-bg);border:1px solid var(--border);border-radius:999px;padding:4px;gap:2px;overflow:hidden}
@@ -3528,12 +3526,6 @@ document.querySelectorAll('.menu-btn').forEach(function(b){
     swapTimer = setTimeout(function(){ fill(i); swaps.forEach(function(e){ e.classList.remove('mn-hide'); }); }, 170);
   }
 
-  function ring(px){
-    if (px === undefined) px = x;
-    var r = document.createElement('span'); r.className = 'mn-ring';
-    r.style.setProperty('--t', 'translate(' + px.toFixed(1) + 'px,0px)');
-    bar.appendChild(r); setTimeout(function(){ r.remove(); }, 700);
-  }
 
   /* ---------- 選取 / 執行 ---------- */
   function select(i, first, drag){
@@ -3542,12 +3534,12 @@ document.querySelectorAll('.menu-btn').forEach(function(b){
     slots.forEach(function(s, k){ s.classList.toggle('on', k === i); s.setAttribute('aria-selected', k === i ? 'true' : 'false'); s.tabIndex = k === i ? 0 : -1; });
     bis.forEach(function(b, k){ b.classList.toggle('on', k === i); });
     tgt = ACC[i % ACC.length].slice(); if (!drag) tx = slotC(i);
-    if (!first && !drag) { vy += 170; ring(tx); }
+    if (!first && !drag) { vy += 170; }
     setText(i, first);
     kick();
   }
   function run(i){
-    vy -= 300; ring(); kick();
+    vy -= 300; kick();
     setTimeout(function(){ items[i].click(); }, 230);
   }
   var down = false, moved = false, dragging = false, sx = 0, pid = null;
