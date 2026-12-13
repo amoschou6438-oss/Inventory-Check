@@ -1098,7 +1098,7 @@
 #homeScreen .menu-grid{display:none!important}
 .dock-stage{position:relative;height:470px;margin-top:6px}
 .dock-wrap{position:absolute;left:calc(50% - 44px);bottom:0;width:88px;transition:left .55s cubic-bezier(.22,1.1,.36,1)}
-.dock-stage.has-sel .dock-wrap{left:6px}
+.dock-stage.slid .dock-wrap,.dock-stage.has-sel .dock-wrap{left:6px}
 .dock{position:relative;width:88px;height:68px;border-radius:12px;background:var(--card-bg);border:1px solid var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 14px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;transition:height .95s cubic-bezier(.22,1.08,.36,1)}
 .dock.open{height:450px}
 .dock-dot{position:absolute;left:50%;bottom:22px;width:22px;height:22px;margin-left:-11px;border-radius:6px;background:var(--gold);box-shadow:0 0 14px rgba(201,169,97,.8);transition:opacity .4s ease,transform .6s ease}
@@ -3416,6 +3416,8 @@ document.querySelectorAll('.menu-btn').forEach(function(b){
     dock.appendChild(b); btns.push(b);
   });
   function select(i){
+    clearTimeout(timer);
+    btns.forEach(function(x){ x.style.transitionDelay = '0s'; });
     sel = i;
     btns.forEach(function(x, k){ x.classList.toggle('sel', k === i); x.classList.toggle('near', Math.abs(k - i) === 1); });
     var it = items[i], g = it.closest('.func-group'), cap = g ? g.querySelector('.func-cap') : null;
@@ -3429,7 +3431,7 @@ document.querySelectorAll('.menu-btn').forEach(function(b){
   function play(){
     clearTimeout(timer);
     dock.classList.add('nt'); dock.classList.remove('open');
-    st.classList.remove('has-sel'); sel = -1;
+    st.classList.remove('slid','has-sel'); sel = -1;
     btns.forEach(function(x){ x.classList.remove('sel','near','go'); x.style.transitionDelay = '0s'; });
     void dock.offsetWidth;
     dock.classList.remove('nt');
@@ -3437,7 +3439,11 @@ document.querySelectorAll('.menu-btn').forEach(function(b){
     btns.forEach(function(x, i){ x.style.transitionDelay = (0.25 + (n - 1 - i) * 0.11) + 's'; });
     timer = setTimeout(function(){
       dock.classList.add('open');
-      timer = setTimeout(function(){ btns.forEach(function(x){ x.style.transitionDelay = '0s'; }); }, 1800);
+      timer = setTimeout(function(){
+        btns.forEach(function(x){ x.style.transitionDelay = '0s'; });
+        st.classList.add('slid');
+        timer = setTimeout(function(){ select(0); }, 600);
+      }, 1400);
     }, 500);
   }
   var wasShown = home.style.display !== 'none';
